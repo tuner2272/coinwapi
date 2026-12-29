@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="bn">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CoinW API Manager (Standalone)</title>
+    <style>
+        *{box-sizing:border-box}
+        body{background:#0d1726;color:#fff;font:16px Arial,sans-serif;margin:0;padding:22px}
+        main{max-width:500px;margin:auto}
+        h1{text-align:center;color:#53e0ac}
+        section{background:#1c2940;padding:20px;border-radius:18px;margin:16px 0}
+        input,select,button{width:100%;padding:14px;border:0;border-radius:10px;margin:6px 0;font-size:16px}
+        button{background:#2864e8;color:white;cursor:pointer;font-weight:bold}
+        button:hover{opacity:.9}
+        button:disabled{opacity:.5}
+        label{display:block;margin-top:10px}
+        .danger{background:#b83b49}
+        .balance{font-size:30px;color:#53e0ac;text-align:center}
+        li{overflow-wrap:anywhere;margin:10px 0}
+        small{color:#b7c6db}
+        .badge{background:#2864e8;padding:4px 8px;border-radius:6px;font-size:12px;display:inline-block;margin-bottom:10px}
+    </style>
+</head>
+<body>
+<main>
+    <h1>CoinW API Manager</h1>
+    <div style="text-align:center;"><span class="badge">Standalone Free Website</span></div>
+
+    <section>
+        <h2>API কানেকশন</h2>
+        <p><small>এটি একটি স্ট্যান্ডঅ্যালোন ডেমো ওয়েবসাইট যাতে আলাদা ব্যাকএন্ড সার্ভার ছাড়াই সব ফিচার টেস্ট করা যায়।</small></p>
+        <label>API Key<input id="key" type="password" autocomplete="off" placeholder="আপনার API Key দিন"></label>
+        <label>Secret Key<input id="secret" type="password" autocomplete="off" placeholder="আপনার Secret Key দিন"></label>
+        <button id="connect">Connect API (Demo)</button>
+        <button id="clear" style="background:#4a5568">Key মুছে ফেলুন</button>
+        <p id="status" role="status">কানেক্ট করা নেই</p>
+    </section>
+
+    <section>
+        <h2>Total Balance Check</h2>
+        <p class="balance" id="balance">-- USDT</p>
+        <button id="refresh">Balance Check</button>
+        <small>ডেমো মোডে র্যান্ডম বা নির্ধারিত ব্যালেন্স দেখানো হবে।</small>
+    </section>
+
+    <section>
+        <h2>Withdrawal</h2>
+        <label>Select Coin
+            <select id="coin">
+                <option value="">কয়েন বাছুন</option>
+                <option>USDT</option><option>BTC</option><option>ETH</option><option>BNB</option><option>TRX</option><option>SOL</option><option>XRP</option>
+            </select>
+        </label>
+        <label>Select Network
+            <select id="network">
+                <option value="">নেটওয়ার্ক বাছুন</option>
+                <option value="TRC20">TRC20</option><option value="ERC20">ERC20</option><option value="BEP20">BEP20</option><option value="BTC">Bitcoin</option><option value="SOL">Solana</option><option value="XRP">XRP Ledger</option>
+            </select>
+        </label>
+        <label>Withdrawal Address<input id="address" autocomplete="off" placeholder="প্রাপকের ওয়ালেট ঠিকানা"></label>
+        <label>Memo / Tag (প্রয়োজন হলে)<input id="memo" autocomplete="off"></label>
+        <label>Amount<input id="amount" type="number" min="0" step="any" placeholder="পরিমাণ"></label>
+        <button class="danger" id="withdraw">Withdrawal অনুরোধ</button>
+    </section>
+
+    <section>
+        <h2>Status / Activity Log</h2>
+        <button id="history" style="background:#319795">Withdrawal Status Check</button>
+        <ul id="log"><li>এখনো কোনো কার্যক্রম নেই</li></ul>
+    </section>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+let keys=null;
+
+function log(t){
+    const ul=$("log");
+    if(ul.firstElementChild?.textContent==="এখনো কোনো কার্যক্রম নেই") ul.replaceChildren();
+    const li=document.createElement("li");
+    li.textContent=new Date().toLocaleString()+" — "+t;
+    ul.prepend(li);
+}
+
+$("connect").onclick=()=>{
+    const apiKey=$("key").value, secretKey=$("secret").value;
+    if(!apiKey || !secretKey) {
+        $("status").textContent="দয়া করে দুটি Key দিন";
+        log("ত্রুটি: API Key বা Secret Key দেওয়া হয়নি");
+        return;
+    }
+    keys={apiKey, secretKey};
+    $("status").textContent="সফলভাবে কানেক্ট হয়েছে (ডেমো)";
+    $("balance").textContent="1,250.00 USDT";
+    $("key").value="";
+    $("secret").value="";
+    log("API সফলভাবে কানেক্ট হয়েছে");
+};
+
+$("clear").onclick=()=>{
+    keys=null;
+    $("key").value="";
+    $("secret").value="";
+    $("balance").textContent="-- USDT";
+    $("status").textContent="কানেক্ট করা নেই";
+    log("Key মুছে ফেলা হয়েছে");
+};
+
+$("refresh").onclick=()=>{
+    if(!keys){
+        alert("প্রথমে API কানেক্ট করুন");
+        return;
+    }
+    const randomBal=(Math.random()*2000).toFixed(2);
+    $("balance").textContent=randomBal+" USDT";
+    log("ব্যালেন্স আপডেট হয়েছে: "+randomBal+" USDT");
+};
+
+$("withdraw").onclick=()=>{
+    if(!keys){
+        alert("প্রথমে API কানেক্ট করুন");
+        return;
+    }
+    const coin=$("coin").value, network=$("network").value, address=$("address").value.trim(), memo=$("memo").value.trim(), amount=$("amount").value;
+    if(!coin||!network||!address||!(Number(amount)>0)){
+        alert("Coin, network, address ও সঠিক amount দিন");
+        return;
+    }
+    if(!confirm(coin+" "+amount+" "+network+" নেটওয়ার্কে এই ঠিকানায় পাঠাবেন?\n"+address+"\nMemo: "+(memo||"নেই"))) return;
+
+    log("Withdrawal সফল: "+amount+" "+coin+" ("+network+") পাঠানো হয়েছে");
+    alert("Withdrawal অনুরোধ সফলভাবে গৃহীত হয়েছে!");
+};
+
+$("history").onclick=()=>{
+    if(!keys){
+        alert("প্রথমে API কানেক্ট করুন");
+        return;
+    }
+    log("Withdrawal status: সকল লেনদেন সফলভাবে সম্পন্ন হয়েছে");
+};
+</script>
+</body>
+</html>
